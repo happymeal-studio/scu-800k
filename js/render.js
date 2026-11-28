@@ -437,7 +437,7 @@
     perforation(ctx, T.stub, 'rgba(234,242,250,0.45)');
     const SC = T.stub + (T.w - T.stub) / 2;
     text(ctx, 'ADMIT ONE', SC, 86, { font: `700 38px ${COND}`, color: '#FFFFFF', sp: 4, align: 'center' });
-    text(ctx, 'SCU PANTHERS · GAME DAY', SC, 114, { font: `600 12px ${SANS}`, color: k.accent, sp: 2, align: 'center' });
+    text(ctx, C.seating.label, SC, 114, { font: `600 12px ${SANS}`, color: k.accent, sp: 2, align: 'center' });
     ctx.fillStyle = 'rgba(234,242,250,0.18)';
     ctx.fillRect(T.stub + 36, 136, T.w - T.stub - 72, 1.5);
     [['SEC', t.section, SC - 82], ['ROW', t.row, SC], ['SEAT', t.seat, SC + 82]].forEach(function (c) {
@@ -500,7 +500,7 @@
     ctx.stroke();
     ctx.restore();
     text(ctx, 'SCU PANTHERS', STUB / 2, 96, { font: `700 13px ${SANS}`, color: k.main, sp: 3, align: 'center' });
-    text(ctx, C.tanner.position.toUpperCase(), STUB / 2, 118, { font: `500 12px ${SANS}`, color: 'rgba(36,77,128,0.7)', sp: 3, align: 'center' });
+    text(ctx, C.seating.label, STUB / 2, 118, { font: `500 12px ${SANS}`, color: 'rgba(36,77,128,0.7)', sp: 3, align: 'center' });
     text(ctx, formatSerial(t.serial), STUB / 2, 420, { font: `500 13px ${SANS}`, color: 'rgba(16,42,73,0.7)', sp: 1, align: 'center' });
     text(ctx, `SEC ${t.section} · ROW ${t.row} · SEAT ${t.seat}`, STUB / 2, 444, { font: `500 12px ${SANS}`, color: 'rgba(16,42,73,0.55)', sp: 1.5, align: 'center' });
 

@@ -5,6 +5,19 @@
   const $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   const SCALE = 2; // 저장 이미지 배율 (학생증 2024×1276, 티켓 2400×1080)
 
+  /* ---------- 통계 (CounterAPI, config.js > statsNamespace) ---------- */
+  function track(name) {
+    if (!C.statsNamespace) return;
+    try {
+      fetch('https://api.counterapi.dev/v1/' + C.statsNamespace + '/' + name + '/up', { keepalive: true }).catch(function () {});
+    } catch (e) { /* 통계 실패는 무시 */ }
+  }
+  // 방문: 같은 탭에서 새로고침은 한 번만 집계
+  try {
+    if (!sessionStorage.getItem('scu-visit')) { sessionStorage.setItem('scu-visit', '1'); track('visit'); }
+  } catch (e) { track('visit'); }
+
+
   const state = {
     name: '', major: '', classOf: '2028', affiliation: 'Student', studentId: '',
     photo: null,      // { img, zoom, ox, oy }
@@ -250,15 +263,16 @@
     }
     if (!state.studentId.trim()) { state.studentId = genId(); f.studentId.value = state.studentId; }
     if (!state.ticket) {
-      const rows = 'ABCDEFGHJKLMNPQRST';
+      // 선수 게스트석 최고 자리로 고정 (config.js > seating)
       state.ticket = {
-        section: String(101 + Math.floor(Math.random() * 40)),
-        row: rows[Math.floor(Math.random() * rows.length)],
-        seat: String(1 + Math.floor(Math.random() * 30)),
+        section: C.seating.section,
+        row: C.seating.row,
+        seat: C.seating.seat,
         serial: 1 + Math.floor(Math.random() * C.event.total),
         messageIndex: Math.floor(Math.random() * C.messages.length)
       };
     }
+    if (!state.issued) track('issue-id');
     state.issued = true;
     persist(); render();
     show('issued');
@@ -268,7 +282,7 @@
   $('#btnBackHome').addEventListener('click', function () { show('home'); });
   $('#btnIssue').addEventListener('click', issue);
   $('#btnEdit').addEventListener('click', function () { show('form'); });
-  $('#btnToTicket').addEventListener('click', function () { show('ticket'); });
+  $('#btnToTicket').addEventListener('click', function () { track('open-ticket'); show('ticket'); });
   $('#btnBackId').addEventListener('click', function () { show('issued'); });
   $('#idForm').addEventListener('submit', function (e) { e.preventDefault(); issue(); });
 
@@ -338,7 +352,11 @@
   $('#btnCloseModal').addEventListener('click', closeModal);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   $$('[data-save]').forEach(function (b) {
-    b.addEventListener('click', function (e) { e.stopPropagation(); saveImage(b.dataset.save); });
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      track('save-' + b.dataset.save);
+      saveImage(b.dataset.save);
+    });
   });
 
   /* ---------- 토스트 ---------- */

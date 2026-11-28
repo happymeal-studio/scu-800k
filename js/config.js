@@ -59,5 +59,17 @@ window.SCU_CONFIG = {
     "'See you tomorrow' is my line now. You lost the rights."
   ],
 
-  storageKey: 'scu-campus-id-800k-v1'
+  // 티켓 좌석: 태너가 직접 챙겨주는 선수 게스트석 (홈 사이드라인 1층 가족석)
+  seating: {
+    section: 'L19',          // Lower level + 태너 등번호
+    row: 'A',                // 맨 앞줄
+    seat: '19',              // 태너 등번호 자리
+    label: 'PLAYER GUEST · #19'
+  },
+
+  // 방문·발급 통계 (CounterAPI, 가입 불필요). 결과는 stats.html 에서 확인.
+  // 비워두면 통계가 꺼져요. 이름을 바꾸면 숫자가 0부터 새로 시작해요.
+  statsNamespace: 'happymeal-scu800k-122579',
+
+  storageKey: 'scu-campus-id-800k-v3'
 };
