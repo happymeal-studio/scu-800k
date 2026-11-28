@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SCU 800K · Stats</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Oswald:wght@600;700&display=swap">
+<style>
+:root{--main:#244D80;--navy:#102A49;--accent:#5199D8;--ice:#EAF2FA;--label:#8FAACD;--line:rgba(234,242,250,.14)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ice);background:linear-gradient(155deg,var(--main),var(--navy));padding:32px 18px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font:700 30px/1.1 Oswald,sans-serif;letter-spacing:.02em;margin:0 0 6px}
+.sub{color:var(--label);font-size:14px;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:rgba(234,242,250,.05)}
+.card.big{grid-column:1/-1;border-color:rgba(81,153,216,.5);background:rgba(81,153,216,.12)}
+.k{font-size:13px;color:var(--label);margin:0 0 6px}
+.v{font:700 40px/1 Oswald,sans-serif}
+.card.big .v{font-size:64px}
+.rate{font-size:13px;color:var(--accent);margin-top:6px;min-height:1em}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;font-size:13px;color:var(--label)}
+button{font:700 14px Inter,sans-serif;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+.err{color:#ffb4a8}
+@media(max-width:420px){.v{font-size:32px}.card.big .v{font-size:52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>TANNER 800K · STATS</h1>
+<p class="sub">관리자 전용 페이지 · 링크를 공유하지 마세요</p>
+<div class="grid" id="grid"></div>
+<div class="bar"><span id="time">불러오는 중…</span><button id="reload" type="button">새로고침</button></div>
+</div>
+<script src="js/config.js"></script>
+<script>
+{
+const NS = (window.SCU_CONFIG || {}).statsNamespace;
+const ITEMS = [
+  ['visit', '방문', true],
+  ['issue-id', '학생증 발급'],
+  ['open-ticket', '티켓 열기'],
+  ['save-id', '학생증 저장'],
+  ['save-front', '티켓 앞면 저장'],
+  ['save-back', '티켓 뒷면 저장']
+];
+const grid = document.getElementById('grid');
+const time = document.getElementById('time');
+grid.innerHTML = ITEMS.map(function (it) {
+  return '<div class="card' + (it[2] ? ' big' : '') + '"><p class="k">' + it[1] + '</p><div class="v" id="v-' + it[0] + '">–</div><div class="rate" id="r-' + it[0] + '"></div></div>';
+}).join('');
+
+function get(name) {
+  return fetch('https://api.counterapi.dev/v1/' + NS + '/' + name + '?t=' + Date.now())
+    .then(function (r) { return r.ok ? r.json() : { count: 0 }; })
+    .then(function (d) { return Number(d.count != null ? d.count : d.value) || 0; })
+    .catch(function () { return null; });
+}
+function load() {
+  if (!NS) { time.textContent = 'config.js에 statsNamespace가 비어 있어요.'; time.className = 'err'; return; }
+  time.textContent = '불러오는 중…'; time.className = '';
+  Promise.all(ITEMS.map(function (it) { return get(it[0]); })).then(function (vals) {
+    const m = {};
+    ITEMS.forEach(function (it, i) { m[it[0]] = vals[i]; });
+    ITEMS.forEach(function (it) {
+      const v = m[it[0]];
+      document.getElementById('v-' + it[0]).textContent = v == null ? '?' : v.toLocaleString('ko-KR');
+    });
+    if (m.visit) {
+      ['issue-id', 'open-ticket'].forEach(function (k) {
+        if (m[k] != null) document.getElementById('r-' + k).textContent = '방문 대비 ' + Math.round(m[k] / m.visit * 100) + '%';
+      });
+    }
+    const failed = vals.some(function (v) { return v == null; });
+    time.textContent = (failed ? '일부 숫자를 못 불러왔어요 · ' : '') + new Date().toLocaleString('ko-KR') + ' 기준';
+    time.className = failed ? 'err' : '';
+  });
+}
+document.getElementById('reload').addEventListener('click', load);
+load();
+}
+</script>
+</body>
+</html>
