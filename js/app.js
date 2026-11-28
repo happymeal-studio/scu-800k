@@ -5,17 +5,28 @@
   const $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   const SCALE = 2; // 저장 이미지 배율 (학생증 2024×1276, 티켓 2400×1080)
 
-  /* ---------- 통계 (CounterAPI, config.js > statsNamespace) ---------- */
-  function track(name) {
-    if (!C.statsNamespace) return;
-    try {
-      fetch('https://api.counterapi.dev/v1/' + C.statsNamespace + '/' + name + '/up', { keepalive: true }).catch(function () {});
-    } catch (e) { /* 통계 실패는 무시 */ }
+  /* ---------- 통계 (GoatCounter, config.js > goatcounter) ---------- */
+  // 방문(페이지뷰)은 스크립트가 자동 집계, 발급·저장은 아래 track()으로 이벤트 집계
+  const pending = [];
+  if (C.goatcounter) {
+    const gs = document.createElement('script');
+    gs.async = true;
+    gs.src = 'https://gc.zgo.at/count.js';
+    gs.setAttribute('data-goatcounter', 'https://' + C.goatcounter + '.goatcounter.com/count');
+    gs.onload = function () { while (pending.length) send(pending.shift()); };
+    document.head.appendChild(gs);
   }
-  // 방문: 같은 탭에서 새로고침은 한 번만 집계
-  try {
-    if (!sessionStorage.getItem('scu-visit')) { sessionStorage.setItem('scu-visit', '1'); track('visit'); }
-  } catch (e) { track('visit'); }
+  const TITLES = {
+    'issue-id': '학생증 발급', 'open-ticket': '티켓 열기',
+    'save-id': '학생증 저장', 'save-front': '티켓 앞면 저장', 'save-back': '티켓 뒷면 저장'
+  };
+  function send(name) {
+    try { window.goatcounter.count({ path: name, title: TITLES[name] || name, event: true }); } catch (e) { /* 무시 */ }
+  }
+  function track(name) {
+    if (!C.goatcounter) return;
+    if (window.goatcounter && window.goatcounter.count) send(name); else pending.push(name);
+  }
 
 
   const state = {

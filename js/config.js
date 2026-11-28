@@ -67,9 +67,9 @@ window.SCU_CONFIG = {
     label: 'PLAYER GUEST · #19'
   },
 
-  // 방문·발급 통계 (CounterAPI, 가입 불필요). 결과는 stats.html 에서 확인.
-  // 비워두면 통계가 꺼져요. 이름을 바꾸면 숫자가 0부터 새로 시작해요.
-  statsNamespace: 'happymeal-scu800k-122579',
+  // 방문·발급 통계 (GoatCounter). 대시보드: https://scu-800k.goatcounter.com
+  // 비워두면 통계가 꺼져요.
+  goatcounter: 'scu-800k',
 
   storageKey: 'scu-campus-id-800k-v3'
 };
